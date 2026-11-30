@@ -5,6 +5,15 @@ using UnityEditor;
 
 namespace SupervivenciaEnLaPaz
 {
+    public enum PersonajeJugador
+    {
+        Luis = 0,
+        Ezequiel = 1,
+        Hansel = 2,
+        Josue = 3,
+        PeatonCivil = 4
+    }
+
     /// <summary>
     /// ScriptableObject para la configuración física y de locomoción del jugador.
     /// Separa la capa de datos de la lógica de ejecución (Monobehaviour),
@@ -78,17 +87,46 @@ namespace SupervivenciaEnLaPaz
         [Tooltip("Activa el ciclo visual automático de día, atardecer, noche, estrellas y faroles.")]
         public bool cicloDiaNocheActivo = true;
 
+        [Header("--- PERSONAJE Y PERSONALIZACIÓN DE COLOR ---")]
+        [Tooltip("Elige con qué personaje jugar: Luis (original) o uno de los NPCs de la plaza (Ezequiel, Hansel, Josue o Peatón Civil).")]
+        public PersonajeJugador personaje = PersonajeJugador.Luis;
+
+        [Tooltip("Color principal del personaje o ropa (en Peatón Civil tiñe la chaqueta). Blanco (#FFFFFF) conserva su color original.")]
+        public Color colorPersonaje = Color.white;
+
+        [Tooltip("Color secundario opcional (en Peatón Civil tiñe pantalón/botas y en Hansel el segundo material). Blanco conserva el original.")]
+        public Color colorSecundario = Color.white;
+
+        [HideInInspector] public RuntimeAnimatorController controladorJugador;
+        [HideInInspector] public Mesh mallaLuis;
+        [HideInInspector] public Material materialLuis;
+        [HideInInspector] public Mesh mallaPeatonCivil;
+        [HideInInspector] public Material materialChaquetaCivil;
+        [HideInInspector] public Material materialPielCivil;
+        [HideInInspector] public Material materialCabelloCivil;
+        [HideInInspector] public GameObject modeloEzequiel;
+        [HideInInspector] public GameObject modeloHansel;
+        [HideInInspector] public GameObject modeloJosue;
+
         [System.NonSerialized] private int ultimaHoraValidada = -1;
         [System.NonSerialized] private int ultimoMinutoValidado = -1;
         [System.NonSerialized] private int versionTiempo;
 
+        [System.NonSerialized] private PersonajeJugador ultimoPersonajeValidado = (PersonajeJugador)(-1);
+        [System.NonSerialized] private Color ultimoColorValidado = new Color(-1f, -1f, -1f, -1f);
+        [System.NonSerialized] private Color ultimoSecundarioValidado = new Color(-1f, -1f, -1f, -1f);
+        [System.NonSerialized] private int versionAspecto;
+
         public int VersionTiempo => versionTiempo;
+        public int VersionAspecto => versionAspecto;
 
         private void OnValidate()
         {
             hora = Mathf.Clamp(hora, 0, 23);
             minuto = Mathf.Clamp(minuto, 0, 59);
             minutosPorSegundoReal = Mathf.Max(0f, minutosPorSegundoReal);
+            colorPersonaje.a = 1f;
+            colorSecundario.a = 1f;
 
             if (ultimaHoraValidada != hora || ultimoMinutoValidado != minuto)
             {
@@ -96,6 +134,20 @@ namespace SupervivenciaEnLaPaz
                 ultimoMinutoValidado = minuto;
                 versionTiempo++;
             }
+
+            if (ultimoPersonajeValidado != personaje ||
+                ultimoColorValidado != colorPersonaje ||
+                ultimoSecundarioValidado != colorSecundario)
+            {
+                ultimoPersonajeValidado = personaje;
+                ultimoColorValidado = colorPersonaje;
+                ultimoSecundarioValidado = colorSecundario;
+                versionAspecto++;
+            }
+
+#if UNITY_EDITOR
+            AsegurarReferenciasPersonajes();
+#endif
         }
 
         public void EstablecerHora(int nuevaHora, int nuevoMinuto)
@@ -110,7 +162,72 @@ namespace SupervivenciaEnLaPaz
 #endif
         }
 
+        public void EstablecerAspecto(PersonajeJugador nuevoPersonaje, Color principal, Color secundario)
+        {
+            personaje = nuevoPersonaje;
+            colorPersonaje = principal;
+            colorPersonaje.a = 1f;
+            colorSecundario = secundario;
+            colorSecundario.a = 1f;
+            ultimoPersonajeValidado = personaje;
+            ultimoColorValidado = colorPersonaje;
+            ultimoSecundarioValidado = colorSecundario;
+            versionAspecto++;
 #if UNITY_EDITOR
+            EditorUtility.SetDirty(this);
+#endif
+        }
+
+#if UNITY_EDITOR
+        public void AsegurarReferenciasPersonajes()
+        {
+            bool cambio = false;
+            cambio |= CargarSiFalta(ref controladorJugador, "Assets/PlazaBicentenario/Animaciones/preparando_pelea_1.controller");
+            cambio |= CargarSiFalta(ref mallaLuis, "Assets/PlazaBicentenario/Personajes/Luis_Animado.asset");
+            cambio |= CargarSiFalta(ref materialLuis, "Assets/PlazaBicentenario/Personajes/Luis.mat");
+            cambio |= CargarSiFalta(ref mallaPeatonCivil, "Assets/PlazaBicentenario/Personajes/Rival_Animado.asset");
+            cambio |= CargarSiFalta(ref materialChaquetaCivil, "Assets/PlazaBicentenario/Personajes/Rival_Chaqueta.mat");
+            cambio |= CargarSiFalta(ref materialPielCivil, "Assets/PlazaBicentenario/Personajes/Rival_Piel.mat");
+            cambio |= CargarSiFalta(ref materialCabelloCivil, "Assets/PlazaBicentenario/Personajes/Rival_Cabello.mat");
+            cambio |= CargarSiFalta(ref modeloEzequiel, "Assets/arte/personasjes_escaneados/ezequiel/movimientos/ezequiel_caminar_Walking.fbx");
+            cambio |= CargarSiFalta(ref modeloHansel, "Assets/arte/personasjes_escaneados/hansel/movimientos/hansel_caminar_Walking.fbx");
+            cambio |= CargarSiFalta(ref modeloJosue, "Assets/arte/personasjes_escaneados/josue/movimientos/josue_caminar_Walking.fbx");
+
+            if (cambio)
+                EditorUtility.SetDirty(this);
+        }
+
+        private static bool CargarSiFalta<T>(ref T destino, string ruta) where T : Object
+        {
+            if (destino != null)
+                return false;
+
+            T cargado = AssetDatabase.LoadAssetAtPath<T>(ruta);
+            if (cargado == null)
+                return false;
+
+            destino = cargado;
+            return true;
+        }
+
+        [ContextMenu("Personaje/Usar Luis (Original)")]
+        private void PresetPersonajeLuis() => EstablecerAspecto(PersonajeJugador.Luis, colorPersonaje, colorSecundario);
+
+        [ContextMenu("Personaje/Usar Ezequiel (NPC)")]
+        private void PresetPersonajeEzequiel() => EstablecerAspecto(PersonajeJugador.Ezequiel, colorPersonaje, colorSecundario);
+
+        [ContextMenu("Personaje/Usar Hansel (NPC)")]
+        private void PresetPersonajeHansel() => EstablecerAspecto(PersonajeJugador.Hansel, colorPersonaje, colorSecundario);
+
+        [ContextMenu("Personaje/Usar Josue (NPC)")]
+        private void PresetPersonajeJosue() => EstablecerAspecto(PersonajeJugador.Josue, colorPersonaje, colorSecundario);
+
+        [ContextMenu("Personaje/Usar Peatón Civil (NPC)")]
+        private void PresetPersonajeCivil() => EstablecerAspecto(PersonajeJugador.PeatonCivil, colorPersonaje, colorSecundario);
+
+        [ContextMenu("Personaje/Restablecer Color Original")]
+        private void PresetColorOriginal() => EstablecerAspecto(personaje, Color.white, Color.white);
+
         [ContextMenu("Tiempo/Amanecer (06:15)")]
         private void PresetAmanecer() => EstablecerHora(6, 15);
 
@@ -132,9 +249,14 @@ namespace SupervivenciaEnLaPaz
             var plantilla = CreateInstance<ConfiguracionJugador>();
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(plantilla), this);
             DestroyImmediate(plantilla);
+            AsegurarReferenciasPersonajes();
             ultimaHoraValidada = hora;
             ultimoMinutoValidado = minuto;
             versionTiempo++;
+            ultimoPersonajeValidado = personaje;
+            ultimoColorValidado = colorPersonaje;
+            ultimoSecundarioValidado = colorSecundario;
+            versionAspecto++;
             EditorUtility.SetDirty(this);
             AssetDatabase.SaveAssets();
         }

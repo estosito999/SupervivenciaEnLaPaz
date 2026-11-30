@@ -165,6 +165,15 @@ namespace SupervivenciaEnLaPaz
         {
             configuracion = nuevaConfiguracion;
             AplicarConfiguracion();
+
+            if (Application.isPlaying && rol == PedestrianRole.Jugador)
+            {
+                if (TryGetComponent<PersonalizadorJugador>(out var personalizador))
+                    personalizador.AsignarConfiguracion(nuevaConfiguracion);
+
+                if (nuevaConfiguracion != null && EstadoMundoPlaza.Instancia != null)
+                    EstadoMundoPlaza.Instancia.AsignarConfiguracion(nuevaConfiguracion);
+            }
         }
 
         public void AplicarConfiguracion()

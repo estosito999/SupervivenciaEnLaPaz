@@ -52,6 +52,7 @@ namespace SupervivenciaEnLaPaz
 
         private CharacterController controlador;
         private Ped ped;
+        private PersonalizadorJugador personalizador;
         private PlayerController controladorJugador;
         private VistaPlazaBicentenario vista;
 
@@ -60,6 +61,7 @@ namespace SupervivenciaEnLaPaz
             controlador = GetComponent<CharacterController>();
             ped = gameObject.GetOrAddComponent<Ped>();
             ped.Rol = PedestrianRole.Jugador;
+            personalizador = gameObject.GetOrAddComponent<PersonalizadorJugador>();
 
             if (datosConfiguracion == null)
             {
@@ -76,6 +78,7 @@ namespace SupervivenciaEnLaPaz
             if (datosConfiguracion != null)
             {
                 ped.AsignarConfiguracion(datosConfiguracion);
+                personalizador.AsignarConfiguracion(datosConfiguracion);
             }
             else
             {
@@ -118,10 +121,15 @@ namespace SupervivenciaEnLaPaz
             if (ped != null)
             {
                 if (datosConfiguracion != null)
+                {
                     ped.AsignarConfiguracion(datosConfiguracion);
+                    personalizador?.AsignarConfiguracion(datosConfiguracion);
+                }
                 else
+                {
                     ped.ConfigurarParametros(velocidadCaminar, velocidad, velocidadCarrera, aceleracion, frenado,
                         giroPorSegundo, alturaSalto, controlAereo);
+                }
             }
         }
 

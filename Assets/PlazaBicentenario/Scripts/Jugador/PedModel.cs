@@ -67,8 +67,27 @@ namespace SupervivenciaEnLaPaz
             if (malla == null)
                 malla = GetComponentInChildren<SkinnedMeshRenderer>(true);
 
+            ConfigurarAnimadorActual();
+        }
+
+        public void EstablecerVisual(Animator nuevoAnimador, SkinnedMeshRenderer nuevaMalla)
+        {
+            LimpiarPoseTemporal();
+            animador = nuevoAnimador;
+            malla = nuevaMalla;
+            ConfigurarAnimadorActual();
+        }
+
+        private void ConfigurarAnimadorActual()
+        {
             if (animador == null)
+            {
+                tieneSpeed = tieneEnCombate = tieneGrounded = tieneVerticalSpeed = false;
+                tieneCrouching = tienePanic = tieneRollDir = false;
+                tieneJump = tieneRoll = tieneDodge = tieneHit = false;
+                Hips = Spine = Chest = Head = RightHand = LeftHand = null;
                 return;
+            }
 
             // CharacterController es la única autoridad del movimiento físico.
             animador.applyRootMotion = false;

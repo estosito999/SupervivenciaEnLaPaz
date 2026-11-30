@@ -27,3 +27,16 @@ MonoBehaviour:
   minuto: 30
   minutosPorSegundoReal: 1
   cicloDiaNocheActivo: 1
+  personaje: 0
+  colorPersonaje: {r: 1, g: 1, b: 1, a: 1}
+  colorSecundario: {r: 1, g: 1, b: 1, a: 1}
+  controladorJugador: {fileID: 9100000, guid: 3280d016c62fd47438c194cb382edc60, type: 2}
+  mallaLuis: {fileID: 4300000, guid: 18c51f939dc1ee549ad63ed41960871e, type: 2}
+  materialLuis: {fileID: 2100000, guid: 7ebad4656448f9a428b177feb440f07b, type: 2}
+  mallaPeatonCivil: {fileID: 4300000, guid: f10c22fd782b6574fb6800f0f68a9116, type: 2}
+  materialChaquetaCivil: {fileID: 2100000, guid: c4c92111ac13fdd4f8a3f1c65e8c2f15, type: 2}
+  materialPielCivil: {fileID: 2100000, guid: 36842736c038a2647b824f90fced79df, type: 2}
+  materialCabelloCivil: {fileID: 2100000, guid: a6eccd0d9b730cd4dabab996c1efbbd0, type: 2}
+  modeloEzequiel: {fileID: 919132149155446097, guid: 1c87b0dd5e88ff84fb69f530f8384cb1, type: 3}
+  modeloHansel: {fileID: 919132149155446097, guid: 0a8f127e63d250644ae3e3d07cb0bc3e, type: 3}
+  modeloJosue: {fileID: 919132149155446097, guid: 2311631f25a422b49be1d3b98d1c0b31, type: 3}

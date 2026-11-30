@@ -332,6 +332,8 @@ namespace SupervivenciaEnLaPaz
             [SerializeField] private RectTransform rellenoVida;
             [SerializeField] private Text contadorVida;
 
+            private PedModel modeloJugador;
+            private Animator animadorHuesos;
             private Transform brazo;
             private Transform antebrazo;
             private Transform mano;
@@ -346,6 +348,7 @@ namespace SupervivenciaEnLaPaz
             internal int Vida { get; private set; }
             internal Transform Raiz => animador.transform;
             internal RivalPlaza Motor { get; private set; }
+            private Animator AnimadorVisual => modeloJugador != null && modeloJugador.Animador != null ? modeloJugador.Animador : animador;
 
             public Combatiente() { }
             internal Combatiente(Animator actor) => animador = actor;
@@ -356,16 +359,38 @@ namespace SupervivenciaEnLaPaz
                 Vida = VidaInicial;
                 CancelarGolpe();
                 Motor = animador.GetComponent<RivalPlaza>();
+                modeloJugador = animador.GetComponent<PedModel>();
                 DibujarVida(Vida);
                 MostrarPanel(false);
-                if (!animador.isHuman) return;
-                brazo = animador.GetBoneTransform(HumanBodyBones.RightUpperArm);
-                antebrazo = animador.GetBoneTransform(HumanBodyBones.RightLowerArm);
-                mano = animador.GetBoneTransform(HumanBodyBones.RightHand);
+                AsegurarHuesosActuales();
+            }
+
+            private void AsegurarHuesosActuales()
+            {
+                Animator objetivo = AnimadorVisual;
+                if (animadorHuesos == objetivo && brazo != null && antebrazo != null && mano != null)
+                    return;
+
+                RestaurarPose();
+                animadorHuesos = objetivo;
+                brazo = antebrazo = mano = null;
+
+                if (animadorHuesos == null || !animadorHuesos.isHuman)
+                    return;
+
+                brazo = animadorHuesos.GetBoneTransform(HumanBodyBones.RightUpperArm);
+                antebrazo = animadorHuesos.GetBoneTransform(HumanBodyBones.RightLowerArm);
+                mano = animadorHuesos.GetBoneTransform(HumanBodyBones.RightHand);
             }
 
             internal void MostrarPanel(bool visible) { if (panel != null) panel.SetActive(visible); }
-            internal void DetenerAnimacion() => animador.SetFloat("Speed", 0f);
+
+            internal void DetenerAnimacion()
+            {
+                Animator objetivo = AnimadorVisual;
+                if (objetivo != null && objetivo.isActiveAndEnabled && objetivo.runtimeAnimatorController != null)
+                    objetivo.SetFloat("Speed", 0f);
+            }
 
             internal void CancelarGolpe()
             {
@@ -424,6 +449,7 @@ namespace SupervivenciaEnLaPaz
 
             internal void PosarGolpe(Transform objetivo, float ahora)
             {
+                AsegurarHuesosActuales();
                 float tiempo = ahora - inicioGolpe;
                 if (tiempo >= DuracionGolpe || brazo == null || antebrazo == null || mano == null) return;
                 float progreso = tiempo < MomentoImpacto
