@@ -23,7 +23,10 @@ namespace SupervivenciaEnLaPaz
         [Header("Identidad")]
         [SerializeField] private PedestrianRole rol = PedestrianRole.Civil;
 
-        [Header("Locomoción")]
+        [Header("Configuración (ScriptableObject)")]
+        [SerializeField] private ConfiguracionJugador configuracion;
+
+        [Header("Locomoción (Valores por defecto si no hay ScriptableObject)")]
         [SerializeField, Min(0.1f)] private float velocidadCaminar = 1.8f;
         [SerializeField, Min(0.1f)] private float velocidadCorrer = 3.2f;
         [SerializeField, Min(0.1f)] private float velocidadSprint = 5.8f;
@@ -76,6 +79,7 @@ namespace SupervivenciaEnLaPaz
         public PedModel Modelo => modelo;
         public Damageable Salud => damageable;
         public PedManager GestorConfig => PedManager.Instancia;
+        public ConfiguracionJugador Configuracion => configuracion;
 
         public BaseMovementState EstadoActualMaquina => maquinaEstados.CurrentState as BaseMovementState;
         public RecorridoPlaza.EstadoLocomocion EstadoActual =>
@@ -83,11 +87,16 @@ namespace SupervivenciaEnLaPaz
         public string NombreEstadoActual =>
             EstadoActualMaquina != null ? EstadoActualMaquina.NombreEstadoHud : "Reposo";
 
-        public float VelocidadCaminar => velocidadCaminar;
-        public float VelocidadCorrer => velocidadCorrer;
-        public float VelocidadSprint => velocidadSprint;
-        public float VelocidadAgachado => velocidadAgachado;
+        public float VelocidadCaminar => configuracion != null ? configuracion.VelocidadCaminarMs : velocidadCaminar;
+        public float VelocidadCorrer => configuracion != null ? configuracion.VelocidadCorrerMs : velocidadCorrer;
+        public float VelocidadSprint => configuracion != null ? configuracion.VelocidadSprintMs : velocidadSprint;
+        public float VelocidadAgachado => configuracion != null ? configuracion.VelocidadAgachadoMs : velocidadAgachado;
         public float VelocidadPanico => velocidadPanico;
+        public float AlturaSalto => configuracion != null ? configuracion.alturaSalto : alturaSalto;
+        public float Aceleracion => configuracion != null ? configuracion.aceleracion : aceleracion;
+        public float Frenado => configuracion != null ? configuracion.frenado : frenado;
+        public float ControlAereo => configuracion != null ? configuracion.controlAereo : controlAereo;
+        public float VelocidadGiro => configuracion != null ? configuracion.velocidadGiro : velocidadGiro;
 
         public Vector3 EntradaMovimiento { get; set; }
         public Vector3 DireccionMirada { get; set; }
@@ -105,7 +114,7 @@ namespace SupervivenciaEnLaPaz
         public bool EsInvulnerable => tiempoInvulnerableRestante > 0f || (damageable != null && damageable.Invulnerable);
 
         public float Resistencia => resistencia;
-        public float ResistenciaMaxima => GestorConfig.resistenciaMaxima;
+        public float ResistenciaMaxima => configuracion != null ? configuracion.resistenciaMaxima : GestorConfig.resistenciaMaxima;
         public float FraccionResistencia => ResistenciaMaxima > 0f ? Mathf.Clamp01(resistencia / ResistenciaMaxima) : 1f;
         public bool EstaAgotado => agotadoResistencia;
         public bool PuedeEsprintar =>
@@ -124,13 +133,54 @@ namespace SupervivenciaEnLaPaz
             modelo.InicializarComponentes();
             damageable = gameObject.GetOrAddComponent<Damageable>();
 
+            if (configuracion == null && rol == PedestrianRole.Jugador)
+            {
+#if UNITY_EDITOR
+                string[] guids = UnityEditor.AssetDatabase.FindAssets("t:ConfiguracionJugador");
+                if (guids.Length > 0)
+                {
+                    string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]);
+                    configuracion = UnityEditor.AssetDatabase.LoadAssetAtPath<ConfiguracionJugador>(path);
+                }
+#endif
+            }
+
+            AplicarConfiguracion();
+
             alturaOriginal = controlador.height;
             centroOriginal = controlador.center;
             alturaObjetivoCollider = alturaOriginal;
-            resistencia = GestorConfig.resistenciaMaxima;
+            resistencia = ResistenciaMaxima;
 
             InicializarEstados();
             damageable.AlRecibirDano += AlRecibirDanoInterno;
+        }
+
+        private void OnValidate()
+        {
+            AplicarConfiguracion();
+        }
+
+        public void AsignarConfiguracion(ConfiguracionJugador nuevaConfiguracion)
+        {
+            configuracion = nuevaConfiguracion;
+            AplicarConfiguracion();
+        }
+
+        public void AplicarConfiguracion()
+        {
+            if (configuracion == null)
+                return;
+
+            velocidadCaminar = configuracion.VelocidadCaminarMs;
+            velocidadCorrer = configuracion.VelocidadCorrerMs;
+            velocidadSprint = configuracion.VelocidadSprintMs;
+            velocidadAgachado = configuracion.VelocidadAgachadoMs;
+            alturaSalto = Mathf.Max(0.1f, configuracion.alturaSalto);
+            controlAereo = Mathf.Clamp(configuracion.controlAereo, 0.05f, 1f);
+            aceleracion = Mathf.Max(0.1f, configuracion.aceleracion);
+            frenado = Mathf.Max(0.1f, configuracion.frenado);
+            velocidadGiro = Mathf.Max(1f, configuracion.velocidadGiro);
         }
 
         private void OnEnable()
@@ -319,7 +369,9 @@ namespace SupervivenciaEnLaPaz
 
         public void EstablecerInvulnerabilidadTemporal(float duracion)
         {
-            tiempoInvulnerableRestante = Mathf.Max(tiempoInvulnerableRestante, duracion);
+            tiempoInvulnerableRestante = duracion <= 0f
+                ? 0f
+                : Mathf.Max(tiempoInvulnerableRestante, duracion);
         }
 
         public void EstablecerDesplazamientoDirecto(Vector3 velocidadMundo)
@@ -332,7 +384,7 @@ namespace SupervivenciaEnLaPaz
         public void AplicarImpulsoSalto()
         {
             float gravedad = Mathf.Min(-0.1f, Physics.gravity.y);
-            velocidadVertical = Mathf.Sqrt(-2f * gravedad * alturaSalto);
+            velocidadVertical = Mathf.Sqrt(-2f * gravedad * AlturaSalto);
         }
 
         internal void AlAterrizar() => AlAterrizarEvento?.Invoke();
@@ -363,6 +415,11 @@ namespace SupervivenciaEnLaPaz
         {
             if (controlador == null || !controlador.enabled)
                 return;
+
+#if UNITY_EDITOR
+            if (configuracion != null)
+                AplicarConfiguracion();
+#endif
 
             float dt = Time.deltaTime;
             if (dt <= 0f)
@@ -397,7 +454,8 @@ namespace SupervivenciaEnLaPaz
             bool consume = EstadoActualMaquina != null && EstadoActualMaquina.ConsumeResistencia;
             if (!consume)
             {
-                float rec = GestorConfig.recuperacionResistencia * (TieneEntradaMovimiento ? 0.65f : 1f);
+                float recBase = configuracion != null ? configuracion.recuperacionResistencia : GestorConfig.recuperacionResistencia;
+                float rec = recBase * (TieneEntradaMovimiento ? 0.65f : 1f);
                 resistencia = Mathf.Min(ResistenciaMaxima, resistencia + rec * dt);
                 if (agotadoResistencia && resistencia >= GestorConfig.umbralMinimoSprint)
                     agotadoResistencia = false;
@@ -434,7 +492,7 @@ namespace SupervivenciaEnLaPaz
                 transform.rotation = Quaternion.RotateTowards(
                     transform.rotation,
                     Quaternion.LookRotation(mirada.normalized),
-                    velocidadGiro * dt);
+                    VelocidadGiro * dt);
             }
         }
 
@@ -460,9 +518,9 @@ namespace SupervivenciaEnLaPaz
                 }
                 else
                 {
-                    float tasa = TieneEntradaMovimiento ? aceleracion : frenado;
+                    float tasa = TieneEntradaMovimiento ? Aceleracion : Frenado;
                     if (!sueloAnterior)
-                        tasa *= controlAereo;
+                        tasa *= ControlAereo;
                     velocidadHorizontal = Vector3.MoveTowards(velocidadHorizontal, deseada, tasa * dt);
                 }
             }

@@ -31,6 +31,9 @@ namespace SupervivenciaEnLaPaz
         [SerializeField, Min(0.1f)] private float radioReaccion = 11f;
         [SerializeField, Min(0.1f)] private float duracionHuida = 4.5f;
 
+        [Header("Aspecto")]
+        [SerializeField] private bool permitirVariantesColor = true;
+
         private static readonly List<Peaton> activos = new();
         public static IReadOnlyList<Peaton> Activos => activos;
 
@@ -42,6 +45,11 @@ namespace SupervivenciaEnLaPaz
         public bool Huyendo => ai != null && ai.CurrentState is EscapeState;
         public Ped Ped => ped;
         public PedAI IA => ai;
+        public bool PermiteVariantesColor
+        {
+            get => permitirVariantesColor;
+            set => permitirVariantesColor = value;
+        }
 
         private void Awake()
         {
@@ -89,7 +97,7 @@ namespace SupervivenciaEnLaPaz
         /// <summary>Cambia la ropa, la piel y el cabello sin compartir materiales entre peatones.</summary>
         public void ConfigurarAspecto(Material chaqueta, Material piel, Material cabello)
         {
-            if (malla == null)
+            if (!permitirVariantesColor || malla == null)
                 return;
             Material[] actuales = malla.sharedMaterials;
             if (actuales.Length < 4)

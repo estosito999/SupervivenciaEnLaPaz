@@ -15,6 +15,8 @@ namespace SupervivenciaEnLaPaz
     {
         [Header("Población")]
         [SerializeField] private Peaton prefabPeaton;
+        [Tooltip("Prefabs adicionales de NPCs que forman parte de la población caminante (ej. personajes escaneados).")]
+        [SerializeField] private List<Peaton> prefabsAdicionales = new();
         [SerializeField, Min(0)] private int cantidad = 14;
         [SerializeField] private Bounds zonaPaseo = new(new Vector3(0f, 0f, -1.3f), new Vector3(52f, 3f, 38f));
         [SerializeField, Min(0.01f)] private float intervaloAparicion = 0.28f;
@@ -48,6 +50,9 @@ namespace SupervivenciaEnLaPaz
         };
 
         private readonly List<Peaton> peatones = new();
+        private readonly List<Peaton> poolPrefabs = new();
+        private readonly List<Peaton> bolsaSeleccion = new();
+        private int indiceBolsa;
         private NPCPedSpawner spawner;
 
         private Transform jugador;
@@ -81,9 +86,10 @@ namespace SupervivenciaEnLaPaz
             jugador = FindAnyObjectByType<RecorridoPlaza>()?.transform;
             rival = FindAnyObjectByType<RivalPlaza>()?.transform;
 
-            if (prefabPeaton == null)
+            ConstruirPoolPrefabs();
+            if (poolPrefabs.Count == 0)
             {
-                Debug.LogError("GestorPeatones necesita un prefab de peatón.", this);
+                Debug.LogError("GestorPeatones necesita al menos un prefab de peatón.", this);
                 return;
             }
 
@@ -108,7 +114,7 @@ namespace SupervivenciaEnLaPaz
 
         private void Update()
         {
-            if (prefabPeaton == null)
+            if (poolPrefabs.Count == 0 && prefabPeaton == null)
                 return;
 
             peatones.RemoveNullOrDestroyed();
@@ -120,17 +126,62 @@ namespace SupervivenciaEnLaPaz
             IntentarCrearPeaton();
         }
 
+        private void ConstruirPoolPrefabs()
+        {
+            poolPrefabs.Clear();
+            if (prefabPeaton != null)
+                poolPrefabs.Add(prefabPeaton);
+
+            if (prefabsAdicionales != null)
+            {
+                for (int i = 0; i < prefabsAdicionales.Count; i++)
+                {
+                    Peaton candidato = prefabsAdicionales[i];
+                    if (candidato != null && !poolPrefabs.Contains(candidato))
+                        poolPrefabs.Add(candidato);
+                }
+            }
+
+            bolsaSeleccion.Clear();
+            indiceBolsa = 0;
+        }
+
+        private Peaton ElegirSiguientePrefab()
+        {
+            if (poolPrefabs.Count == 0)
+                ConstruirPoolPrefabs();
+            if (poolPrefabs.Count == 0)
+                return null;
+            if (poolPrefabs.Count == 1)
+                return poolPrefabs[0];
+
+            if (indiceBolsa >= bolsaSeleccion.Count)
+            {
+                bolsaSeleccion.Clear();
+                bolsaSeleccion.AddRange(poolPrefabs);
+                for (int i = bolsaSeleccion.Count - 1; i > 0; i--)
+                {
+                    int j = Random.Range(0, i + 1);
+                    (bolsaSeleccion[i], bolsaSeleccion[j]) = (bolsaSeleccion[j], bolsaSeleccion[i]);
+                }
+                indiceBolsa = 0;
+            }
+
+            return bolsaSeleccion[indiceBolsa++];
+        }
+
         private void IntentarCrearPeaton()
         {
-            if (spawner == null || !spawner.BuscarPuntoAparicion(out Vector3 punto))
+            Peaton prefabElegido = ElegirSiguientePrefab();
+            if (prefabElegido == null || spawner == null || !spawner.BuscarPuntoAparicion(out Vector3 punto))
                 return;
 
-            Peaton peaton = Instantiate(prefabPeaton, punto,
+            Peaton peaton = Instantiate(prefabElegido, punto,
                 Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), transform);
-            peaton.name = $"Peaton {++contador:00}";
+            peaton.name = $"{prefabElegido.name} {++contador:00}";
             peaton.Configurar(this);
 
-            if (chaquetas != null && chaquetas.Length > 0)
+            if (peaton.PermiteVariantesColor && chaquetas != null && chaquetas.Length > 0)
             {
                 peaton.ConfigurarAspecto(
                     chaquetas[Random.Range(0, chaquetas.Length)],
@@ -183,16 +234,33 @@ namespace SupervivenciaEnLaPaz
 
         private void CrearVariantesDeAspecto()
         {
-            SkinnedMeshRenderer malla = prefabPeaton.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            Peaton baseVariantes = null;
+            if (prefabPeaton != null && prefabPeaton.PermiteVariantesColor)
+            {
+                baseVariantes = prefabPeaton;
+            }
+            else
+            {
+                for (int i = 0; i < poolPrefabs.Count; i++)
+                {
+                    if (poolPrefabs[i] != null && poolPrefabs[i].PermiteVariantesColor)
+                    {
+                        baseVariantes = poolPrefabs[i];
+                        break;
+                    }
+                }
+            }
+
+            if (baseVariantes == null)
+                return;
+
+            SkinnedMeshRenderer malla = baseVariantes.GetComponentInChildren<SkinnedMeshRenderer>(true);
             if (malla == null)
                 return;
 
             Material[] baseMateriales = malla.sharedMaterials;
             if (baseMateriales.Length < 4)
-            {
-                Debug.LogWarning("El prefab del peatón necesita 4 materiales para variar ropa, piel y cabello.", this);
                 return;
-            }
 
             chaquetas = CrearVariantes(baseMateriales[1], ColoresChaqueta, "Chaqueta");
             pieles = CrearVariantes(baseMateriales[2], ColoresPiel, "Piel");

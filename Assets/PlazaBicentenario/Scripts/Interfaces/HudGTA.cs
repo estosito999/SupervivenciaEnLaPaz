@@ -5,8 +5,8 @@ namespace SupervivenciaEnLaPaz
 {
     /// <summary>
     /// HUD estilo GTA San Andreas alimentado por sistemas reales del juego:
-    /// vida, resistencia física, estado de movimiento, velocidad, reloj de La Paz,
-    /// dinero en bolivianos, nivel de alerta pública e indicador compacto de misión.
+    /// vida, resistencia física, estado de movimiento, velocidad, reloj de La Paz
+    /// e indicador compacto de misión.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HudGTA : MonoBehaviour
@@ -15,7 +15,7 @@ namespace SupervivenciaEnLaPaz
         private Ped ped;
         private CombateArena combate;
         private GestorMisiones misiones;
-        private GUIStyle estiloTitulo, estiloEtiqueta, estiloDerecha, estiloDinero, estiloReloj, estiloAlerta, estiloMision;
+        private GUIStyle estiloTitulo, estiloEtiqueta, estiloDerecha, estiloReloj, estiloMision;
         private float siguienteBusqueda;
 
         private void Awake()
@@ -51,8 +51,8 @@ namespace SupervivenciaEnLaPaz
             {
                 GUI.matrix = Matrix4x4.Scale(new Vector3(escala, escala, 1f));
 
-                float ancho = 244f;
-                float alto = 152f;
+                float ancho = 278f;
+                float alto = 132f;
                 float x = Screen.width / escala - ancho - 18f;
                 float y = 18f;
 
@@ -60,18 +60,12 @@ namespace SupervivenciaEnLaPaz
                 Rellenar(new Rect(x, y, 3f, alto), new Color(0.88f, 0.72f, 0.38f));
 
                 EstadoMundoPlaza mundo = EstadoMundoPlaza.Instancia;
-                string hora = mundo != null ? mundo.HoraFormateada : "16:30";
-                int dineroBs = mundo != null ? mundo.DineroBs : 0;
-                int alerta = mundo != null ? mundo.NivelAlerta : 0;
+                string textoReloj = mundo != null ? $"{mundo.HoraFormateada} · {mundo.PeriodoDia.ToUpperInvariant()}" : "16:30 · TARDE";
 
                 // Encabezado y reloj real
                 GUI.color = Color.white;
-                GUI.Label(new Rect(x + 12f, y + 6f, 152f, 22f), "LA PAZ · BICENTENARIO", estiloTitulo);
-                GUI.Label(new Rect(x + 162f, y + 6f, 70f, 22f), hora, estiloReloj);
-
-                // Dinero en bolivianos y estrellas de alerta
-                GUI.Label(new Rect(x + 12f, y + 27f, 120f, 22f), $"Bs. {dineroBs}", estiloDinero);
-                DibujarEstrellasAlerta(x + 132f, y + 28f, alerta, mundo);
+                GUI.Label(new Rect(x + 12f, y + 6f, 148f, 22f), "LA PAZ · BICENTENARIO", estiloTitulo);
+                GUI.Label(new Rect(x + 162f, y + 6f, ancho - 174f, 22f), textoReloj, estiloReloj);
 
                 // Barra de vida real
                 int vidaActual = combate != null ? combate.VidaJugador : (ped != null && ped.Salud != null ? Mathf.RoundToInt(ped.Salud.SaludActual) : 100);
@@ -79,9 +73,9 @@ namespace SupervivenciaEnLaPaz
                 float fracVida = vidaMax > 0 ? Mathf.Clamp01((float)vidaActual / vidaMax) : 0f;
 
                 GUI.color = Color.white;
-                GUI.Label(new Rect(x + 12f, y + 51f, 95f, 16f), "VIDA", estiloEtiqueta);
-                GUI.Label(new Rect(x + 120f, y + 51f, 112f, 16f), $"{vidaActual}/{vidaMax}", estiloDerecha);
-                DibujarBarra(new Rect(x + 12f, y + 69f, ancho - 24f, 8f), fracVida, new Color(0.86f, 0.24f, 0.24f));
+                GUI.Label(new Rect(x + 12f, y + 27f, 95f, 16f), "VIDA", estiloEtiqueta);
+                GUI.Label(new Rect(x + ancho - 124f, y + 27f, 112f, 16f), $"{vidaActual}/{vidaMax}", estiloDerecha);
+                DibujarBarra(new Rect(x + 12f, y + 45f, ancho - 24f, 8f), fracVida, new Color(0.86f, 0.24f, 0.24f));
 
                 // Barra de resistencia real
                 float fracResistencia = ped != null ? ped.FraccionResistencia : 1f;
@@ -90,15 +84,15 @@ namespace SupervivenciaEnLaPaz
                     : new Color(0.27f, 0.78f, 0.65f);
 
                 GUI.color = Color.white;
-                GUI.Label(new Rect(x + 12f, y + 81f, 110f, 16f), "RESISTENCIA", estiloEtiqueta);
-                GUI.Label(new Rect(x + 120f, y + 81f, 112f, 16f), $"{Mathf.RoundToInt(fracResistencia * 100f)}%", estiloDerecha);
-                DibujarBarra(new Rect(x + 12f, y + 99f, ancho - 24f, 7f), fracResistencia, colorResistencia);
+                GUI.Label(new Rect(x + 12f, y + 57f, 110f, 16f), "RESISTENCIA", estiloEtiqueta);
+                GUI.Label(new Rect(x + ancho - 124f, y + 57f, 112f, 16f), $"{Mathf.RoundToInt(fracResistencia * 100f)}%", estiloDerecha);
+                DibujarBarra(new Rect(x + 12f, y + 75f, ancho - 24f, 7f), fracResistencia, colorResistencia);
 
                 // Estado del personaje y velocidad horizontal real
                 string estado = ped != null ? ped.NombreEstadoActual.ToUpperInvariant() : jugador.EstadoActual.ToString().ToUpperInvariant();
                 GUI.color = Color.white;
-                GUI.Label(new Rect(x + 12f, y + 111f, 130f, 18f), estado, estiloEtiqueta);
-                GUI.Label(new Rect(x + 142f, y + 111f, 90f, 18f), $"{jugador.VelocidadActual * 3.6f:0.0} km/h", estiloDerecha);
+                GUI.Label(new Rect(x + 12f, y + 87f, 130f, 18f), estado, estiloEtiqueta);
+                GUI.Label(new Rect(x + ancho - 102f, y + 87f, 90f, 18f), $"{jugador.VelocidadActual * 3.6f:0.0} km/h", estiloDerecha);
 
                 // Indicador compacto de misión y distancia al objetivo real
                 string textoMision = "Recorrido libre";
@@ -113,31 +107,12 @@ namespace SupervivenciaEnLaPaz
                         textoMision = $"{textoMision} ({dist:0} m)";
                     }
                 }
-                GUI.Label(new Rect(x + 12f, y + 129f, ancho - 24f, 18f), textoMision, estiloMision);
+                GUI.Label(new Rect(x + 12f, y + 105f, ancho - 24f, 18f), textoMision, estiloMision);
             }
             finally
             {
                 GUI.color = colorAnterior;
                 GUI.matrix = anterior;
-            }
-        }
-
-        private void DibujarEstrellasAlerta(float x, float y, int nivel, EstadoMundoPlaza mundo)
-        {
-            const int maxEstrellas = 3;
-            for (int i = 0; i < maxEstrellas; i++)
-            {
-                bool activa = i < nivel;
-                estiloAlerta.normal.textColor = activa
-                    ? new Color(0.98f, 0.78f, 0.20f)
-                    : new Color(0.32f, 0.36f, 0.42f, 0.75f);
-                GUI.Label(new Rect(x + i * 19f, y, 18f, 20f), "★", estiloAlerta);
-            }
-
-            if (nivel > 0 && mundo != null)
-            {
-                DibujarBarra(new Rect(x, y + 19f, maxEstrellas * 19f - 4f, 3f),
-                    mundo.FraccionEnfriamientoAlerta, new Color(0.98f, 0.78f, 0.20f));
             }
         }
 
@@ -158,18 +133,8 @@ namespace SupervivenciaEnLaPaz
                 fontStyle = FontStyle.Bold
             };
 
-            estiloDinero = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold };
-            estiloDinero.normal.textColor = new Color(0.42f, 0.86f, 0.48f);
-
             estiloReloj = new GUIStyle(estiloTitulo) { alignment = TextAnchor.MiddleRight };
             estiloReloj.normal.textColor = new Color(0.95f, 0.87f, 0.65f);
-
-            estiloAlerta = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 14,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
-            };
 
             estiloMision = new GUIStyle(estiloEtiqueta) { fontSize = 11, fontStyle = FontStyle.Italic };
             estiloMision.normal.textColor = new Color(0.88f, 0.76f, 0.44f);

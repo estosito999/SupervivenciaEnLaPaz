@@ -12,10 +12,15 @@ namespace SupervivenciaEnLaPaz
     [DisallowMultipleComponent, RequireComponent(typeof(CharacterController))]
     public sealed class RecorridoPlaza : MonoBehaviour
     {
-        // Se conservan los nombres serializados del controlador original.
+        [Header("Configuración ScriptableObject (Recomendado)")]
+        [Tooltip("Asset de configuración que separa los datos de la física de la lógica. Si se asigna, sobrescribe los valores locales.")]
+        [SerializeField] private ConfiguracionJugador datosConfiguracion;
+        public ConfiguracionJugador DatosConfiguracion => datosConfiguracion;
+
+        // Se conservan los nombres serializados del controlador original como respaldo.
+        [Header("Locomoción Respaldo (Si no hay ScriptableObject)")]
         [SerializeField, Min(0.1f)] private float velocidad = 3.2f;
         [SerializeField, Min(0.1f)] private float velocidadCarrera = 5.8f;
-        [Header("Locomocion estilo GTA")]
         [SerializeField, Min(0.1f)] private float velocidadCaminar = 1.8f;
         [SerializeField, Min(0.1f)] private float aceleracion = 12f;
         [SerializeField, Min(0.1f)] private float frenado = 18f;
@@ -55,11 +60,33 @@ namespace SupervivenciaEnLaPaz
             controlador = GetComponent<CharacterController>();
             ped = gameObject.GetOrAddComponent<Ped>();
             ped.Rol = PedestrianRole.Jugador;
-            ped.ConfigurarParametros(velocidadCaminar, velocidad, velocidadCarrera, aceleracion, frenado,
-                giroPorSegundo, alturaSalto, controlAereo);
+
+            if (datosConfiguracion == null)
+            {
+#if UNITY_EDITOR
+                string[] guids = UnityEditor.AssetDatabase.FindAssets("t:ConfiguracionJugador");
+                if (guids.Length > 0)
+                {
+                    string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]);
+                    datosConfiguracion = UnityEditor.AssetDatabase.LoadAssetAtPath<ConfiguracionJugador>(path);
+                }
+#endif
+            }
+
+            if (datosConfiguracion != null)
+            {
+                ped.AsignarConfiguracion(datosConfiguracion);
+            }
+            else
+            {
+                ped.ConfigurarParametros(velocidadCaminar, velocidad, velocidadCarrera, aceleracion, frenado,
+                    giroPorSegundo, alturaSalto, controlAereo);
+            }
 
             controladorJugador = gameObject.GetOrAddComponent<PlayerController>();
-            EstadoMundoPlaza.ObtenerOCrear();
+            var mundo = EstadoMundoPlaza.ObtenerOCrear();
+            if (datosConfiguracion != null)
+                mundo.AsignarConfiguracion(datosConfiguracion);
         }
 
         private void Start()
@@ -89,8 +116,13 @@ namespace SupervivenciaEnLaPaz
         private void OnValidate()
         {
             if (ped != null)
-                ped.ConfigurarParametros(velocidadCaminar, velocidad, velocidadCarrera, aceleracion, frenado,
-                    giroPorSegundo, alturaSalto, controlAereo);
+            {
+                if (datosConfiguracion != null)
+                    ped.AsignarConfiguracion(datosConfiguracion);
+                else
+                    ped.ConfigurarParametros(velocidadCaminar, velocidad, velocidadCarrera, aceleracion, frenado,
+                        giroPorSegundo, alturaSalto, controlAereo);
+            }
         }
 
         // API conservada para CombateArena.

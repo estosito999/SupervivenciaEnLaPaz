@@ -19,7 +19,7 @@ namespace SupervivenciaEnLaPaz.Movimiento.States
                 m_ped.ConsumirResistencia(m_ped.GestorConfig.consumoSprintPorSegundo * Time.deltaTime);
                 if (!m_ped.PuedeEsprintar)
                 {
-                    IntentarCambiarA(typeof(RunState));
+                    IntentarCambiarA(m_ped.IsRunOn ? typeof(RunState) : typeof(WalkState));
                     return;
                 }
             }

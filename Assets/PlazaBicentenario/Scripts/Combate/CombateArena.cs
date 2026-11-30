@@ -119,7 +119,6 @@ namespace SupervivenciaEnLaPaz
             proximoAtaqueRival = Time.time + 1f;
             EnCombate = true;
             CentroCombate = (Jugador.position + enfocado.Raiz.position) * 0.5f;
-            EstadoMundoPlaza.ObtenerOCrear().RegistrarDisturbio(contrarios.Count > 1 ? 2 : 1);
             CombateIniciado?.Invoke(CentroCombate);
         }
 
@@ -304,7 +303,6 @@ namespace SupervivenciaEnLaPaz
                     textoGuia.text = "Recorrido libre por el Monoblock";
                     finDelCartel = Time.time + 2.2f;
                 }
-                EstadoMundoPlaza.ObtenerOCrear().ReducirAlerta();
             }
             else
             {
@@ -313,7 +311,6 @@ namespace SupervivenciaEnLaPaz
                 if (pedJugador != null) pedJugador.enabled = false;
                 jugador1.DetenerAnimacion();
                 MostrarResultado(contrarios.Count == 0 ? "EMPATE" : "PERDISTE", "Pulsa R para volver a intentarlo.");
-                EstadoMundoPlaza.ObtenerOCrear().LimpiarAlerta();
             }
             CombateTerminado?.Invoke();
         }

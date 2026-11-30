@@ -34,6 +34,9 @@ namespace SupervivenciaEnLaPaz.Editor
                 "Assets/PlazaBicentenario/Prefabs/EncuentroMonoblock.prefab",
                 "Assets/PlazaBicentenario/Prefabs/AdversarioMision.prefab",
                 "Assets/PlazaBicentenario/Prefabs/Peaton.prefab",
+                "Assets/PlazaBicentenario/Prefabs/Peaton_Ezequiel.prefab",
+                "Assets/PlazaBicentenario/Prefabs/Peaton_Hansel.prefab",
+                "Assets/PlazaBicentenario/Prefabs/Peaton_Josue.prefab",
                 "Assets/PlazaBicentenario/Prefabs/BarandaCafe.prefab",
                 "Assets/PlazaBicentenario/Prefabs/Mochila.prefab"
             };
@@ -93,6 +96,20 @@ namespace SupervivenciaEnLaPaz.Editor
             if (animPeaton == null || animPeaton.runtimeAnimatorController == null)
                 throw new InvalidOperationException("El prefab Peaton no tiene Animator o RuntimeAnimatorController asignado.");
 
+            string[] escaneados =
+            {
+                "Assets/PlazaBicentenario/Prefabs/Peaton_Ezequiel.prefab",
+                "Assets/PlazaBicentenario/Prefabs/Peaton_Hansel.prefab",
+                "Assets/PlazaBicentenario/Prefabs/Peaton_Josue.prefab"
+            };
+            foreach (string rutaEsc in escaneados)
+            {
+                GameObject pEsc = AssetDatabase.LoadAssetAtPath<GameObject>(rutaEsc);
+                Animator aEsc = pEsc != null ? pEsc.GetComponentInChildren<Animator>(true) : null;
+                if (aEsc == null || aEsc.runtimeAnimatorController == null || aEsc.avatar == null || !aEsc.avatar.isHuman)
+                    throw new InvalidOperationException($"Prefab escaneado inválido ({rutaEsc}): falta Animator, Controller o Avatar Humanoid.");
+            }
+
             Debug.Log($"VALIDACION_OK: Escena='{escena.name}', MissingScripts={totalMissing}, " +
                       $"NavMesh={navOk}, AnimJugador='{animJugador.runtimeAnimatorController.name}', " +
                       $"AnimPeaton='{animPeaton.runtimeAnimatorController.name}'.");
@@ -118,6 +135,37 @@ namespace SupervivenciaEnLaPaz.Editor
                     throw new InvalidOperationException("EncuentroMonoblock instanciado sin GestorMisiones.");
                 if (instPeaton.GetComponentInChildren<Peaton>(true) == null)
                     throw new InvalidOperationException("Peaton instanciado sin componente Peaton.");
+
+                string[] rutasEscaneados =
+                {
+                    "Assets/PlazaBicentenario/Prefabs/Peaton_Ezequiel.prefab",
+                    "Assets/PlazaBicentenario/Prefabs/Peaton_Hansel.prefab",
+                    "Assets/PlazaBicentenario/Prefabs/Peaton_Josue.prefab"
+                };
+                foreach (string rutaEsc in rutasEscaneados)
+                {
+                    GameObject prefEsc = AssetDatabase.LoadAssetAtPath<GameObject>(rutaEsc);
+                    if (prefEsc == null)
+                        throw new InvalidOperationException($"Prefab escaneado no encontrado: {rutaEsc}");
+
+                    GameObject instEsc = Object.Instantiate(prefEsc);
+                    try
+                    {
+                        var compPeaton = instEsc.GetComponent<Peaton>();
+                        var compAnim = instEsc.GetComponent<Animator>();
+                        var smr = instEsc.GetComponentInChildren<SkinnedMeshRenderer>(true);
+                        if (compPeaton == null || compPeaton.PermiteVariantesColor)
+                            throw new InvalidOperationException($"{rutaEsc}: falta Peaton o PermiteVariantesColor sigue activo.");
+                        if (compAnim == null || compAnim.runtimeAnimatorController == null || compAnim.avatar == null || !compAnim.avatar.isHuman)
+                            throw new InvalidOperationException($"{rutaEsc}: Animator/Avatar Humanoid inválido.");
+                        if (smr == null || smr.sharedMaterials.Length == 0 || smr.sharedMaterials[0] == null)
+                            throw new InvalidOperationException($"{rutaEsc}: SkinnedMeshRenderer o material nulo.");
+                    }
+                    finally
+                    {
+                        Object.DestroyImmediate(instEsc);
+                    }
+                }
             }
             finally
             {
@@ -214,17 +262,13 @@ namespace SupervivenciaEnLaPaz.Editor
                 try
                 {
                     var mundo = goMundo.AddComponent<EstadoMundoPlaza>();
+                    var ajustesReloj = new SerializedObject(mundo);
+                    ajustesReloj.FindProperty("horaInicial").intValue = 7;
+                    ajustesReloj.FindProperty("minutoInicial").intValue = 5;
+                    ajustesReloj.ApplyModifiedPropertiesWithoutUndo();
                     InvocarCiclo(mundo, "Awake");
-                    int dineroBase = mundo.DineroBs;
-                    mundo.SumarDinero(50);
-                    if (mundo.DineroBs != dineroBase + 50)
-                        throw new InvalidOperationException("EstadoMundoPlaza.SumarDinero falló.");
-                    mundo.RegistrarDisturbio(2);
-                    if (mundo.NivelAlerta < 2)
-                        throw new InvalidOperationException("EstadoMundoPlaza.RegistrarDisturbio falló.");
-                    mundo.LimpiarAlerta();
-                    if (mundo.NivelAlerta != 0)
-                        throw new InvalidOperationException("EstadoMundoPlaza.LimpiarAlerta falló.");
+                    if (mundo.HoraFormateada != "07:05")
+                        throw new InvalidOperationException($"Se esperaba la hora inicial 07:05 y se obtuvo {mundo.HoraFormateada}.");
                 }
                 finally
                 {
@@ -236,7 +280,7 @@ namespace SupervivenciaEnLaPaz.Editor
                 Object.DestroyImmediate(goJugador);
             }
 
-            Debug.Log("SMOKE_TESTS_OK: Prefabs, Ped(11 estados), Damageable, PedAI(5 estados) y EstadoMundoPlaza verificados.");
+            Debug.Log("SMOKE_TESTS_OK: Prefabs, Ped(11 estados), Damageable, PedAI(5 estados) y reloj de la plaza verificados.");
         }
 
         private static void InvocarCiclo(Component componente, string nombreMetodo)

@@ -143,7 +143,10 @@ namespace SupervivenciaEnLaPaz.Movimiento.States
             if (ped.IsSprintOn && ped.PuedeEsprintar)
                 return typeof(SprintState);
 
-            return typeof(RunState);
+            if (ped.IsRunOn)
+                return typeof(RunState);
+
+            return typeof(WalkState);
         }
 
         public virtual void AlPulsarSalto()

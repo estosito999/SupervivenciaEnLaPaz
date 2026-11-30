@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7f1b32a9840428fa5b16e8891dc45e2, type: 3}
+  m_Name: ConfiguracionJugador_Luis
+  m_EditorClassIdentifier: Assembly-CSharp::SupervivenciaEnLaPaz.ConfiguracionJugador
+  alturaSalto: 1
+  controlAereo: 0.271
+  velocidadCaminar: 15
+  velocidadCorrer: 30
+  velocidadSprint: 50
+  velocidadAgachado: 6
+  aceleracion: 25
+  frenado: 20
+  velocidadGiro: 720
+  resistenciaMaxima: 100
+  recuperacionResistencia: 15
+  hora: 16
+  minuto: 30
+  minutosPorSegundoReal: 1
+  cicloDiaNocheActivo: 1

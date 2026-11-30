@@ -63,15 +63,15 @@ namespace SupervivenciaEnLaPaz
             if (direccionMundo.sqrMagnitude > 0.001f)
                 ped.DireccionMirada = direccionMundo.normalized;
 
-            bool caminar = teclado != null && teclado.leftAltKey.isPressed;
+            bool correr = teclado != null && (teclado.leftAltKey.isPressed || teclado.rightAltKey.isPressed);
             bool sprint = (teclado != null && (teclado.leftShiftKey.isPressed || teclado.rightShiftKey.isPressed)) ||
                           (mando != null && mando.leftStickButton.isPressed);
 
             if (entradaLocal.sqrMagnitude > 0.001f)
             {
-                if (caminar) ped.IsWalkOn = true;
-                else if (sprint) ped.IsSprintOn = true;
-                else ped.IsRunOn = true;
+                if (sprint) ped.IsSprintOn = true;
+                else if (correr) ped.IsRunOn = true;
+                else ped.IsWalkOn = true;
             }
 
             if ((teclado != null && teclado.spaceKey.wasPressedThisFrame) ||
@@ -96,7 +96,7 @@ namespace SupervivenciaEnLaPaz
                 ped.AlPulsarRodar(false);
             }
 
-            bool esquivaPulsada = (teclado != null && teclado.leftCtrlKey.wasPressedThisFrame) ||
+            bool esquivaPulsada = (teclado != null && teclado.leftCtrlKey.wasPressedThisFrame && !teclado.rightAltKey.isPressed) ||
                                   (raton != null && raton.rightButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked);
             if (esquivaPulsada)
             {

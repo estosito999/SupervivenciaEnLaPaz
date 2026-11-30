@@ -70,7 +70,7 @@ namespace SupervivenciaEnLaPaz
             marcador.transform.SetParent(transform, false);
             marcador.Dibujar(materialMarcador);
             combate.PrepararCampana();
-            EstadoMundoPlaza.ObtenerOCrear();
+            EstadoMundoPlaza.ObtenerOCrear(); // garantiza que el reloj exista desde el inicio
         }
 
         private void OnEnable()
@@ -180,12 +180,10 @@ namespace SupervivenciaEnLaPaz
             }
             if (Actual == Mision.PeleaMonoblock)
             {
-                EstadoMundoPlaza.ObtenerOCrear().SumarDinero(30);
                 IniciarPersecucion(false);
             }
             else if (Actual == Mision.EmboscadaCafe)
             {
-                EstadoMundoPlaza.ObtenerOCrear().SumarDinero(100);
                 Actual = Mision.Finalizado;
                 marcador.gameObject.SetActive(false);
                 Mostrar("Jornada completada", "Recuperaste la mochila y defendiste el Café Ciudad.");
@@ -197,7 +195,7 @@ namespace SupervivenciaEnLaPaz
         {
             Actual = Mision.PersecucionVillazon;
             Mostrar("Misión 3 · Persecución por la Villazón",
-                "Corre con Mayús. Recupera la mochila a menos de 1,5 m por 1 s o golpea con F.");
+                "Corre con Alt o esprinta con Mayús. Recupera la mochila a menos de 1,5 m por 1 s o golpea con F.");
             if (reintento && rutaVillazon.Length >= 2 &&
                 NavegacionPlaza.Instancia.Muestrear(transform.TransformPoint(new Vector3(0, 0, 6)), out var salida))
                 combate.Jugador.GetComponent<RecorridoPlaza>().Reubicar(salida, transform.TransformPoint(rutaVillazon[0]));
@@ -224,7 +222,6 @@ namespace SupervivenciaEnLaPaz
             finPersecucion = Time.time + tiempoLimite;
             segundosMostrados = -1;
             marcador.gameObject.SetActive(true);
-            EstadoMundoPlaza.ObtenerOCrear().RegistrarDisturbio(1);
             ActualizarReloj();
         }
 
@@ -241,8 +238,6 @@ namespace SupervivenciaEnLaPaz
             if (Actual != Mision.PersecucionVillazon || ladron == null || Time.time >= finPersecucion) return;
             ColocarMochila(combate.Jugador);
             RetirarLadron();
-            EstadoMundoPlaza.ObtenerOCrear().SumarDinero(50);
-            EstadoMundoPlaza.ObtenerOCrear().ReducirAlerta();
             Actual = Mision.EmboscadaCafe;
             debeSalirDelCafe = DentroDelCafe();
             Mostrar("Misión 4 · Emboscada en el Café Ciudad", "Recuperaste la mochila. Regresa a las mesas del café.");

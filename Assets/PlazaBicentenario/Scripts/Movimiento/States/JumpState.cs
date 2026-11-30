@@ -68,7 +68,9 @@ namespace SupervivenciaEnLaPaz.Movimiento.States
             if (m_ped == null || !m_ped.TieneEntradaMovimiento)
                 return 0f;
 
-            float baseVel = m_ped.IsSprintOn && m_ped.PuedeEsprintar ? m_ped.VelocidadSprint : m_ped.VelocidadCorrer;
+            float baseVel = m_ped.IsSprintOn && m_ped.PuedeEsprintar
+                ? m_ped.VelocidadSprint
+                : (m_ped.IsRunOn ? m_ped.VelocidadCorrer : m_ped.VelocidadCaminar);
             if (FaseActual == FaseSalto.Aterrizaje)
                 return baseVel * multiplicadorVelocidadAterrizaje;
             return baseVel;

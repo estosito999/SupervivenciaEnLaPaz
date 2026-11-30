@@ -472,6 +472,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SupervivenciaEnLaPaz.GestorPeatones
   prefabPeaton: {fileID: 4699517127127062744, guid: ffdce0d27614f004cad54efc2364c90e, type: 3}
+  prefabsAdicionales:
+  - {fileID: 7527005301478668077, guid: 12eb65f03db0ac64c96143a4084369d1, type: 3}
+  - {fileID: 1235290715037051844, guid: 1c97e3303c66d514a8be8f09dc0a96e3, type: 3}
+  - {fileID: 2973833240046791154, guid: 09bb63d50b365e848b63d76469c87c6a, type: 3}
   cantidad: 14
   zonaPaseo:
     m_Center: {x: 0, y: 0, z: -1.3}
@@ -4207,6 +4211,10 @@ MonoBehaviour:
   capasColision:
     serializedVersion: 2
     m_Bits: 4294967291
+  alturaFocoPie: 1.35
+  alturaFocoAgachado: 0.94
+  incrementoFovSprint: 4.5
+  sensibilidadMando: 135
 --- !u!81 &972016094
 AudioListener:
   m_ObjectHideFlags: 0
@@ -6585,6 +6593,84 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.1, y: 2.44, z: 0.1}
   m_Center: {x: -1.96, y: 1.22, z: -1.57}
+--- !u!1 &1593126228
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1593126230}
+  - component: {fileID: 1593126229}
+  m_Layer: 0
+  m_Name: PedManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1593126229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1593126228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 767e6f7e68d458546b06c6f78fbd0a76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SupervivenciaEnLaPaz.PedManager
+  velocidadCaminar: 1.8
+  velocidadCorrer: 3.2
+  velocidadSprint: 5.8
+  velocidadAgachado: 1.35
+  velocidadPanico: 3.1
+  velocidadGiro: 720
+  aceleracion: 12
+  frenado: 18
+  controlAereo: 0.35
+  alturaSalto: 1
+  velocidadRodar: 4.2
+  duracionRodar: 0.44
+  velocidadEsquiva: 4.8
+  duracionEsquiva: 0.28
+  duracionReaccionImpacto: 0.24
+  resistenciaMaxima: 100
+  consumoSprintPorSegundo: 18
+  consumoRodar: 18
+  consumoEsquiva: 14
+  recuperacionResistencia: 15
+  umbralMinimoSprint: 12
+  tiempoMinimoSalidaEstado: 0.08
+  tiempoMinimoReentradaEstado: 0.08
+  tiempoReentradaSalto: 0.25
+  distanciaCamara: 4.4
+  distanciaMinimaCamara: 2
+  distanciaMaximaCamara: 7
+  capasIgnoradasCamara:
+    serializedVersion: 2
+    m_Bits: 4
+  distanciaParadaIA: 1.35
+  distanciaAudicionPelea: 12
+  anguloVisionIA: 85
+  distanciaVisionIA: 22
+--- !u!4 &1593126230
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1593126228}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1731100180
 GameObject:
   m_ObjectHideFlags: 0
@@ -8705,3 +8791,4 @@ SceneRoots:
   - {fileID: 972016097}
   - {fileID: 84792391}
   - {fileID: 158466248}
+  - {fileID: 1593126230}
