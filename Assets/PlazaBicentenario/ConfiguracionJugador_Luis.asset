@@ -27,7 +27,7 @@ MonoBehaviour:
   minuto: 30
   minutosPorSegundoReal: 1
   cicloDiaNocheActivo: 1
-  personaje: 0
+  personaje: 3
   colorPersonaje: {r: 1, g: 1, b: 1, a: 1}
   colorSecundario: {r: 1, g: 1, b: 1, a: 1}
   controladorJugador: {fileID: 9100000, guid: 3280d016c62fd47438c194cb382edc60, type: 2}

@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &637616459683429340
+--- !u!1001 &2371511943733472741
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -218,23 +218,23 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1c87b0dd5e88ff84fb69f530f8384cb1, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 9010223627462521100}
+      addedObject: {fileID: 6470380566466514295}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1c87b0dd5e88ff84fb69f530f8384cb1, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7527005301478668077}
+      addedObject: {fileID: 6558230625754037277}
   m_SourcePrefab: {fileID: 100100000, guid: 1c87b0dd5e88ff84fb69f530f8384cb1, type: 3}
---- !u!1 &295035370961258125 stripped
+--- !u!1 &3181833121521291444 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 1c87b0dd5e88ff84fb69f530f8384cb1, type: 3}
-  m_PrefabInstance: {fileID: 637616459683429340}
+  m_PrefabInstance: {fileID: 2371511943733472741}
   m_PrefabAsset: {fileID: 0}
---- !u!143 &9010223627462521100
+--- !u!143 &6470380566466514295
 CharacterController:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 295035370961258125}
+  m_GameObject: {fileID: 3181833121521291444}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -253,13 +253,13 @@ CharacterController:
   m_SkinWidth: 0.03
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.85, z: 0}
---- !u!114 &7527005301478668077
+--- !u!114 &6558230625754037277
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 295035370961258125}
+  m_GameObject: {fileID: 3181833121521291444}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5e8422fa71868134c8d1ed0a740c05c9, type: 3}

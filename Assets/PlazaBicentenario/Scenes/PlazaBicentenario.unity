@@ -473,9 +473,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SupervivenciaEnLaPaz.GestorPeatones
   prefabPeaton: {fileID: 4699517127127062744, guid: ffdce0d27614f004cad54efc2364c90e, type: 3}
   prefabsAdicionales:
-  - {fileID: 7527005301478668077, guid: 12eb65f03db0ac64c96143a4084369d1, type: 3}
-  - {fileID: 1235290715037051844, guid: 1c97e3303c66d514a8be8f09dc0a96e3, type: 3}
-  - {fileID: 2973833240046791154, guid: 09bb63d50b365e848b63d76469c87c6a, type: 3}
+  - {fileID: 6558230625754037277, guid: 12eb65f03db0ac64c96143a4084369d1, type: 3}
+  - {fileID: 218553680047462895, guid: 1c97e3303c66d514a8be8f09dc0a96e3, type: 3}
+  - {fileID: 7100506183301417295, guid: 09bb63d50b365e848b63d76469c87c6a, type: 3}
   cantidad: 14
   zonaPaseo:
     m_Center: {x: 0, y: 0, z: -1.3}

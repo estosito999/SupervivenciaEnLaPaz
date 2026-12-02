@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &1712118802765969646
+--- !u!1001 &5577544719385968956
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -226,23 +226,23 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2311631f25a422b49be1d3b98d1c0b31, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2595318994234696683}
+      addedObject: {fileID: 5379112309345846092}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2311631f25a422b49be1d3b98d1c0b31, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2973833240046791154}
+      addedObject: {fileID: 7100506183301417295}
   m_SourcePrefab: {fileID: 100100000, guid: 2311631f25a422b49be1d3b98d1c0b31, type: 3}
---- !u!1 &1946614054347654591 stripped
+--- !u!1 &4730471271296826477 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2311631f25a422b49be1d3b98d1c0b31, type: 3}
-  m_PrefabInstance: {fileID: 1712118802765969646}
+  m_PrefabInstance: {fileID: 5577544719385968956}
   m_PrefabAsset: {fileID: 0}
---- !u!143 &2595318994234696683
+--- !u!143 &5379112309345846092
 CharacterController:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1946614054347654591}
+  m_GameObject: {fileID: 4730471271296826477}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -261,13 +261,13 @@ CharacterController:
   m_SkinWidth: 0.03
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.85, z: 0}
---- !u!114 &2973833240046791154
+--- !u!114 &7100506183301417295
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1946614054347654591}
+  m_GameObject: {fileID: 4730471271296826477}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5e8422fa71868134c8d1ed0a740c05c9, type: 3}
