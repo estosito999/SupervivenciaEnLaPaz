@@ -15,6 +15,15 @@ namespace SupervivenciaEnLaPaz
         public Mision Actual { get; private set; }
 
         // Lecturas reales expuestas para HUD / Minimapa sin duplicar la lógica de misiones.
+        // --- NUEVO: Propiedad para saber si completó todo ---
+        public bool MisionesCompletadas => Actual == Mision.Finalizado;
+
+        // --- NUEVO: Método público para que otros scripts (como la chica) usen tu HUD ---
+        public void MostrarDialogoHUD(string tituloMensaje, string instruccionMensaje)
+        {
+            silenciarActualizacionHudHasta = Time.time + 5f;
+            Mostrar(tituloMensaje, instruccionMensaje);
+        }
         public bool TieneObjetivoActivo => marcador != null && marcador.gameObject.activeSelf;
         public Vector3 ObjetivoActualPosicion => ObtenerPosicionObjetivo();
         public Transform LadronActivo => ladron != null ? ladron.transform : null;
@@ -55,6 +64,7 @@ namespace SupervivenciaEnLaPaz
         private LadronVillazon ladron;
         private GameObject mochila;
         private float finPersecucion;
+        private float silenciarActualizacionHudHasta;
         private int segundosMostrados;
         private int rivalesMostrados;
         private bool reintentoPendiente;
@@ -131,7 +141,7 @@ namespace SupervivenciaEnLaPaz
                 case Mision.EmboscadaCafe:
                     if (CombateArena.EnCombate)
                     {
-                        if (rivalesMostrados != combate.RivalesEnPie)
+                        if (rivalesMostrados != combate.RivalesEnPie && Time.time >= silenciarActualizacionHudHasta)
                         {
                             rivalesMostrados = combate.RivalesEnPie;
                             instruccion.text = $"Rivales en pie · {rivalesMostrados}. Usa las mesas y barandas como cobertura.";
@@ -227,6 +237,7 @@ namespace SupervivenciaEnLaPaz
 
         private void ActualizarReloj()
         {
+            if (Time.time < silenciarActualizacionHudHasta) return;
             int segundos = Mathf.Max(0, Mathf.CeilToInt(finPersecucion - Time.time));
             if (segundos == segundosMostrados) return;
             segundosMostrados = segundos;

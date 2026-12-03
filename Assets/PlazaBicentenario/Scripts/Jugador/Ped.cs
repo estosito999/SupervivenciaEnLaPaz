@@ -20,6 +20,13 @@ namespace SupervivenciaEnLaPaz
         public static IReadOnlyList<Ped> Todos => todos;
         public static Ped JugadorPrincipal { get; private set; }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ReiniciarRegistroEstatico()
+        {
+            todos.Clear();
+            JugadorPrincipal = null;
+        }
+
         [Header("Identidad")]
         [SerializeField] private PedestrianRole rol = PedestrianRole.Civil;
 

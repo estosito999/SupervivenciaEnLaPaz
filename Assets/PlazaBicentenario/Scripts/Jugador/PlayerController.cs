@@ -91,7 +91,8 @@ namespace SupervivenciaEnLaPaz
             {
                 ped.AlPulsarRodar(true);
             }
-            else if (teclado != null && teclado.eKey.wasPressedThisFrame)
+            else if (teclado != null && teclado.eKey.wasPressedThisFrame &&
+                     !ChicaDeMisSuenos.ExisteInteraccionCercana(transform.position))
             {
                 ped.AlPulsarRodar(false);
             }

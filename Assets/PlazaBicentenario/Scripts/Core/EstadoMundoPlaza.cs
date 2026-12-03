@@ -12,6 +12,12 @@ namespace SupervivenciaEnLaPaz.Core
     {
         public static EstadoMundoPlaza Instancia { get; private set; }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ReiniciarInstanciaEstatica()
+        {
+            Instancia = null;
+        }
+
         [Header("Reloj de La Paz")]
         [SerializeField, Range(0, 23)] private int horaInicial = 16;
         [SerializeField, Range(0, 59)] private int minutoInicial = 30;

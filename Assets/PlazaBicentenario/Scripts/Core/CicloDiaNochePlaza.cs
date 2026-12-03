@@ -307,7 +307,7 @@ namespace SupervivenciaEnLaPaz.Core
             if (RenderSettings.sun != null && RenderSettings.sun.type == LightType.Directional)
                 return RenderSettings.sun;
 
-            Light[] luces = FindObjectsByType<Light>(FindObjectsSortMode.None);
+            Light[] luces = FindObjectsByType<Light>();
             foreach (Light luz in luces)
             {
                 if (luz.type == LightType.Directional)
@@ -322,7 +322,7 @@ namespace SupervivenciaEnLaPaz.Core
 
         private void PrepararFaroles()
         {
-            MeshRenderer[] renderers = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            MeshRenderer[] renderers = FindObjectsByType<MeshRenderer>();
             foreach (MeshRenderer mr in renderers)
             {
                 if (!mr.gameObject.name.StartsWith("Farol urbano"))
